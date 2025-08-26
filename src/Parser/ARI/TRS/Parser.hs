@@ -53,6 +53,7 @@ declTRSs = do { dformat <- declTRSFormat <|> declCTRSFormat <|> declCSTRSFormat 
               ; dfuncs <- (whiteSpace >> declSignature)
               ; drules <- (whiteSpace >> declRules)
               ; dqueries <- (whiteSpace >> declQuery)
+              ; eof
               ; return $ dptype ++ [dformat] ++ dfuncs ++ [drules] ++ (if isJust dqueries then [fromJust dqueries] else [])
               }
 
