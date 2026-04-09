@@ -76,12 +76,12 @@ checkExtConsistency (Left parseError) = Left parseError
 checkExtConsistency (Right (Spec (Problem ptype:decls))) -- Infeasibility unfolded problem 
   = case foldl checkExtDeclaration (Right (Spec [])) (Problem ptype:decls) of 
      Left parseError -> Left parseError
-     Right (Spec checkedDecls) -> evalState (checkExtWellFormed (reverse checkedDecls)) (TRS M.empty S.empty [] [] [] [] Nothing TRSStandard, Nothing)
+     Right (Spec checkedDecls) -> evalState (checkExtWellFormed . reverse $ checkedDecls) (TRS M.empty S.empty [] [] [] [] Nothing TRSStandard, Nothing)
 checkExtConsistency (Right (Spec decls)) -- Confluence problem 
   = case foldl checkDeclaration (Right (Spec [])) decls of 
      Left parseError -> Left parseError
-     Right (Spec _) -> 
-      case (evalState (checkWellFormed decls) (TRS M.empty S.empty [] [] [] [] Nothing TRSStandard)) of
+     Right (Spec checkedDecls) -> 
+      case (evalState (checkWellFormed . reverse $ checkedDecls) (TRS M.empty S.empty [] [] [] [] Nothing TRSStandard)) of
         Left parseError -> Left parseError
         Right myTRS -> Right (myTRS, Nothing)
 
@@ -91,13 +91,31 @@ checkDeclaration (Left parseError) _ = Left parseError
 checkDeclaration (Right (Spec [])) (CType ctype) = Right . Spec $ [CType ctype]
 checkDeclaration (Right (Spec [])) (Var vs) = Right . Spec $ [Var vs, CType Oriented] -- Oriented by default
 checkDeclaration (Right (Spec [])) (Context rmap) = Right . Spec $ [Context rmap, CType Oriented] -- Oriented by default
+checkDeclaration (Right (Spec [])) (FOTheory f) = Right . Spec $ [FOTheory f, CType Oriented]  -- Oriented by default
+checkDeclaration (Right (Spec [])) (Predicates ps) = Right . Spec $ [Predicates ps, CType Oriented]  -- Oriented by default
+checkDeclaration (Right (Spec [])) (Equations eqs) = Right . Spec $ [Equations eqs, CType Oriented]  -- Oriented by default
 checkDeclaration (Right (Spec [])) (Rules rs) = Right . Spec $ [Rules rs, CType Oriented] -- Oriented by default
 checkDeclaration (Right (Spec [CType ctype])) (Var vs) = Right . Spec $ [Var vs, CType ctype]
 checkDeclaration (Right (Spec [CType ctype])) (Context rmap) = Right . Spec $ [Context rmap, CType ctype]
+checkDeclaration (Right (Spec [CType ctype])) (FOTheory f) = Right . Spec $ [FOTheory f, CType ctype]
+checkDeclaration (Right (Spec [CType ctype])) (Predicates ps) = Right . Spec $ [Predicates ps, CType ctype]
+checkDeclaration (Right (Spec [CType ctype])) (Equations eqs) = Right . Spec $ [Equations eqs, CType ctype]
 checkDeclaration (Right (Spec [CType ctype])) (Rules rs) = Right . Spec $ [Rules rs, CType ctype]
 checkDeclaration (Right (Spec (Var vs:rest))) (Context rmap) = Right . Spec $ (Context rmap:Var vs:rest)
+checkDeclaration (Right (Spec (Var vs:rest))) (FOTheory f) = Right . Spec $ (FOTheory f:Var vs:rest)
+checkDeclaration (Right (Spec (Var vs:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:Var vs:rest)
+checkDeclaration (Right (Spec (Var vs:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Var vs:rest)
 checkDeclaration (Right (Spec (Var vs:rest))) (Rules rs) = Right . Spec $ (Rules rs:Var vs:rest)
+checkDeclaration (Right (Spec (Context rmap:rest))) (FOTheory f) = Right . Spec $ (FOTheory f:Context rmap:rest)
+checkDeclaration (Right (Spec (Context rmap:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:Context rmap:rest)
+checkDeclaration (Right (Spec (Context rmap:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Context rmap:rest)
 checkDeclaration (Right (Spec (Context rmap:rest))) (Rules rs) = Right . Spec $ (Rules rs:Context rmap:rest)
+checkDeclaration (Right (Spec (FOTheory f:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:FOTheory f:rest)
+checkDeclaration (Right (Spec (FOTheory f:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:FOTheory f:rest)
+checkDeclaration (Right (Spec (FOTheory f:rest))) (Rules rs) = Right . Spec $ (Rules rs:FOTheory f:rest)
+checkDeclaration (Right (Spec (Predicates ps:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Predicates ps:rest)
+checkDeclaration (Right (Spec (Predicates ps:rest))) (Rules rs) = Right . Spec $ (Rules rs:Predicates ps:rest)
+checkDeclaration (Right (Spec (Equations eqs:rest))) (Rules rs) = Right . Spec $ (Rules rs:Equations eqs:rest)
 checkDeclaration (Right (Spec (Rules rs:rest))) (Comment c) = Right . Spec $ (Comment c:Rules rs:rest)
 checkDeclaration _ (CType _) = Left $ newErrorMessage (UnExpect "CONDITIONTYPE block") (newPos "" 0 0)
 checkDeclaration _ (Var _) = Left $ newErrorMessage (UnExpect "VAR block") (newPos "" 0 0)
@@ -114,18 +132,30 @@ checkExtDeclaration (Right (Spec [])) (Problem ptype) = Right . Spec $ [Problem 
 checkExtDeclaration (Right (Spec [])) (CType ctype) = Right . Spec $ [CType ctype]
 checkExtDeclaration (Right (Spec [])) (Var vs) = Right . Spec $ [Var vs, CType Oriented]  -- Oriented by default
 checkExtDeclaration (Right (Spec [])) (Context rmap) = Right . Spec $ [Context rmap, CType Oriented]  -- Oriented by default
+checkExtDeclaration (Right (Spec [])) (FOTheory f) = Right . Spec $ [FOTheory f, CType Oriented]  -- Oriented by default
+checkExtDeclaration (Right (Spec [])) (Predicates ps) = Right . Spec $ [Predicates ps, CType Oriented]  -- Oriented by default
+checkExtDeclaration (Right (Spec [])) (Equations eqs) = Right . Spec $ [Equations eqs, CType Oriented]  -- Oriented by default
 checkExtDeclaration (Right (Spec [])) (Rules rs) = Right . Spec $ [Rules rs, CType Oriented]  -- Oriented by default
 checkExtDeclaration (Right (Spec [Problem ptype])) (CType ctype) = Right . Spec $ [CType ctype, Problem ptype]
 checkExtDeclaration (Right (Spec [Problem ptype])) (Var vs) = Right . Spec $ [Var vs, CType Oriented, Problem ptype]   -- Oriented by default
 checkExtDeclaration (Right (Spec [Problem ptype])) (Context rmap) = Right . Spec $ [Context rmap, CType Oriented, Problem ptype]   -- Oriented by default
+checkExtDeclaration (Right (Spec [Problem ptype])) (FOTheory f) = Right . Spec $ [FOTheory f, CType Oriented, Problem ptype]   -- Oriented by default
+checkExtDeclaration (Right (Spec [Problem ptype])) (Predicates ps) = Right . Spec $ [Predicates ps, CType Oriented, Problem ptype]   -- Oriented by default
+checkExtDeclaration (Right (Spec [Problem ptype])) (Equations eqs) = Right . Spec $ [Equations eqs, CType Oriented, Problem ptype]   -- Oriented by default
 checkExtDeclaration (Right (Spec [Problem ptype])) (Rules rs) = Right . Spec $ [Rules rs, CType Oriented, Problem ptype]   -- Oriented by default
 checkExtDeclaration (Right (Spec [Problem ptype])) (Comment c) = Right . Spec $ [Comment c, CType Oriented, Problem ptype]   -- Oriented by default
 checkExtDeclaration (Right (Spec (Comment c:rest))) (CType ctype) = Right . Spec $ (CType ctype:Comment c:rest)
 checkExtDeclaration (Right (Spec (Comment c:rest))) (Var vs) = Right . Spec $ (Var vs:Comment c:rest)
 checkExtDeclaration (Right (Spec (Comment c:rest))) (Context rmap) = Right . Spec $ (Context rmap:Comment c:rest)
+checkExtDeclaration (Right (Spec (Comment c:rest))) (FOTheory f) = Right . Spec $ (FOTheory f:Comment c:rest)
+checkExtDeclaration (Right (Spec (Comment c:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:Comment c:rest)
+checkExtDeclaration (Right (Spec (Comment c:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Comment c:rest)
 checkExtDeclaration (Right (Spec (Comment c:rest))) (Rules rs) = Right . Spec $ (Rules rs:Comment c:rest)
 checkExtDeclaration (Right (Spec (CType ctype:rest))) (Var vs) = Right . Spec $ (Var vs:CType ctype:rest)
 checkExtDeclaration (Right (Spec (CType ctype:rest))) (Context rmap) = Right . Spec $ (Context rmap:CType ctype:rest)
+checkExtDeclaration (Right (Spec (CType ctype:rest))) (FOTheory f) = Right . Spec $ (FOTheory f:CType ctype:rest)
+checkExtDeclaration (Right (Spec (CType ctype:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:CType ctype:rest)
+checkExtDeclaration (Right (Spec (CType ctype:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:CType ctype:rest)
 checkExtDeclaration (Right (Spec (CType ctype:rest))) (Rules rs) = Right . Spec $ (Rules rs:CType ctype:rest)
 checkExtDeclaration (Right (Spec (Var vs:rest))) (Context rmap) = Right . Spec $ (Context rmap:Var vs:rest)
 checkExtDeclaration (Right (Spec (Var vs:rest))) (FOTheory f) = Right . Spec $ (FOTheory f:Var vs:rest)
@@ -197,6 +227,30 @@ checkWellFormed (Rules rs:rest) = do { result <- checkRules rs
                                                        ; checkWellFormed rest
                                                        }
                                      }
+checkWellFormed (Equations eqs:rest) = do { result <- checkEquations eqs
+                                          ; case result of
+                                              Left parseError -> return . Left $ parseError
+                                              Right _ -> do { myTRS <- get
+                                                            ; put $ myTRS {trsEquations = eqs}
+                                                            ; checkWellFormed rest
+                                                            }
+                                          }
+checkWellFormed (Predicates ps:rest) = do { result <- checkPredicates ps
+                                          ; case result of
+                                              Left parseError -> return . Left $ parseError
+                                              Right _ -> do { myTRS <- get
+                                                            ; put $ myTRS {trsPredicates = ps}
+                                                            ; checkWellFormed rest
+                                                            }
+                                          }
+checkWellFormed (FOTheory f:rest) = do { result <- checkFormula f
+                                       ; case result of
+                                           Left parseError -> return . Left $ parseError
+                                           Right _ -> do { myTRS <- get
+                                                         ; put $ myTRS {trsFOTheory = Just f}
+                                                         ; checkWellFormed rest
+                                                         }
+                                       }
 checkWellFormed (Comment _:rest) = checkWellFormed rest
 
 -- | Extracts the signature and checks if the rules are well-formed wrt that
