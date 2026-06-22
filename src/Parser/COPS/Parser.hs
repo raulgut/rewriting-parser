@@ -35,7 +35,6 @@ import Data.Map as M (empty, lookup, insert)
 import Data.Set as S (empty, fromList, member)
 import Data.List (sort, nub)
 import Control.Monad.State (State, evalState, get, put, runState)
---import Debug.Trace (trace)
 
 -----------------------------------------------------------------------------
 -- Functions

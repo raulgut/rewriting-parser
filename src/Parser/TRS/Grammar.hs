@@ -66,7 +66,7 @@ data Decl = CType CondType -- ^ Type of conditional rules
    | Conditions [[Condition]]
    -- Extended declarations for GTRSs/Maude Theories in infChecker
    | Equations [Equation] -- ^ Set of equations
-   | Predicates [Predicate] -- ^ Set of equations
+   | Predicates [Predicate] -- ^ Set of Horn Clauses
    | FOTheory Formula -- ^ FO formula
      deriving (Eq, Show, Data, Typeable)
 
