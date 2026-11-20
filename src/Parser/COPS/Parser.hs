@@ -165,6 +165,7 @@ checkExtDeclaration (Right (Spec (FOTheory f:rest))) (Predicates ps) = Right . S
 checkExtDeclaration (Right (Spec (Var vs:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Var vs:rest)
 checkExtDeclaration (Right (Spec (Context rmap:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Context rmap:rest)
 checkExtDeclaration (Right (Spec (FOTheory f:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:FOTheory f:rest)
+checkExtDeclaration (Right (Spec (Equations eqs:rest))) (Predicates ps) = Right . Spec $ (Predicates ps:Equations eqs:rest)
 checkExtDeclaration (Right (Spec (Predicates ps:rest))) (Equations eqs) = Right . Spec $ (Equations eqs:Predicates ps:rest)
 checkExtDeclaration (Right (Spec (Var vs:rest))) (Rules rs) = Right . Spec $ (Rules rs:Var vs:rest)
 checkExtDeclaration (Right (Spec (Context rmap:rest))) (Rules rs) = Right . Spec $ (Rules rs:Context rmap:rest)
