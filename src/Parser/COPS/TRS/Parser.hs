@@ -235,7 +235,7 @@ condOps = (reservedOp "==" >> return (:==:)) <|>
           (reservedOp "<-/\\->" >> return (:<-/\->)) <|>
           (reservedOp "=" >> return (:=:)) <|>
           (reservedOp "|>=" >> return (:|>=)) <|>
-          (reservedOp "|>" >> return (:|>=)) <|>
+          (reservedOp "|>" >> return (:|>)) <|>
           (do a <- identifier 
               return (\x y -> PrAC a [x,y]))
 
@@ -258,7 +258,7 @@ formulaOps = (reservedOp "==" >> return ("==")) <|>
           (reservedOp "<-/\\->" >> return ("<-/\\->")) <|>
           (reservedOp "=" >> return ("=")) <|>
           (reservedOp "|>=" >> return ("|>=")) <|>
-          (reservedOp "|>" >> return ("|>=")) <|>
+          (reservedOp "|>" >> return ("|>")) <|>
           (reservedOp "/\\" >> return ("/\\")) <|>
           (reservedOp "\\/" >> return ("\\/")) <|>
           (reservedOp "=>" >> return ("=>")) <|>
