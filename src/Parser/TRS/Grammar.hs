@@ -89,6 +89,8 @@ data Condition = Term :==: Term         -- ^ Equation
                |Term :<-/\->* Term      -- ^ Semi-equational mu-rewriting
                |Term :|>= Term          -- ^ Subterm
                |Term :|> Term           -- ^ Strict subterm
+               |Term :\>= Term          -- ^ Mu-subterm
+               |Term :\> Term          -- ^ Strict mu-subterm
                | Term :=: Term          -- ^ Equational condition
                | PrAC TId [Term]         -- ^ Predicate Atom condition
                deriving (Eq, Data, Typeable)
@@ -189,6 +191,8 @@ instance Show Condition where
   show (t1 :<-/\->* t2) = show t1 ++ " <-/\\->* " ++ show t2
   show (t1 :|>= t2) = show t1 ++ " |>= " ++ show t2
   show (t1 :|> t2) = show t1 ++ " |> " ++ show t2
+  show (t1 :\>= t2) = show t1 ++ " \\>=" ++ show t2
+  show (t1 :\> t2) = show t1 ++ " \\>" ++ show t2
   show (t1 :=: t2) = show t1 ++ " = " ++ show t2
   show (PrAC f ts) = show (T f ts)
 
@@ -263,6 +267,8 @@ getTermsEq (l :<-/\-> r) = [l,r]
 getTermsEq (l :<-/\->* r) = [l,r]
 getTermsEq (l :|>= r) = [l,r]
 getTermsEq (l :|> r) = [l,r]
+getTermsEq (l :\>= r) = [l,r]
+getTermsEq (l :\> r) = [l,r]
 getTermsEq (l :=: r) = [l,r]
 getTermsEq (PrAC f ts) = [T f ts]
 

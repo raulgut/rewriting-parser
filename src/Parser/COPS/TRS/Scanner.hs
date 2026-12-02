@@ -38,7 +38,7 @@ trsDef = emptyDef {
    , P.nestedComments = True
    , P.identStart = alphaNum <|> oneOf "<>~!·$%&/.:;-_{}[]^*+ç¡'¿?=#@"
    , P.identLetter = P.identStart trsDef
-   , P.opStart = oneOf ")(\"-"
+   , P.opStart = oneOf ")(\"-\\"
    , P.opLetter = oneOf ")(\",><="
    , P.reservedNames= [ "RULES", "VAR", "ORIENTED", "SEMI-EQUATIONAL", "JOIN" , "CONDITIONTYPE"
                       , "REPLACEMENT-MAP", "COMMENT", "->", "==" {-- , "SIG" --}]
